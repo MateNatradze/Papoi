@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Barra de búsqueda</title>
+</head>
+<body>
+    <h1>Lista de la compra</h1>
+    
+    <input class="barra" type="text" id="palabra">
+    <button onclick="agregarPalabra()">Añadir</button>
+
+    <button class="borrar" onclick="borrarLista()">Borrar todo</button>
+
+    <ul id="lista"></ul>
+
+    <script>
+        function buscar() {
+            let texto = document.getElementById("busqueda").value;
+        }
+
+        function agregarPalabra() {
+            let input = document.getElementById("palabra");
+            let texto = input.value;
+
+            if (texto.trim() !=="") {
+                let li = document.createElement("li");
+                li.textContent=texto;
+                document.getElementById("lista").appendChild(li);
+                input.value = "";
+            }
+        }
+
+    function buscarPalabra() {
+        let filtro = document.getElementById("buscar").value.toLowerCase();
+        let items = document.querySelectorAll("#lista li");
+
+        items.forEach(function(item) {
+            let texto = item.textContent.toLowerCase();
+
+            if (texto.includes(filtro)) {
+                item.style.display = "";
+            } else {
+                item.style.display = "none";
+            }
+        });
+    }
+
+    function borrarLista() {
+        document.getElementById("lista").innerHTML = "";
+    }
+
+    </script>
+    <style>
+        body {
+            background-color: rgba(155, 147, 147, 0.445);
+            font-family: Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        h1 {
+            color: #1f1f1f;
+            align-items: center;
+            justify-content: center;
+            font-family: Georgia, 'Times New Roman', Times, serif;
+
+
+        }
+        
+        button {
+            background-color: #4CAF50;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            animation: transform 0.5s ease;
+            transform: scale(1);
+            margin: 15px;
+        }
+
+        button:hover {
+            background-color: rgba(117, 117, 117, 0.432);
+            transform: scale(1.05);
+
+        }
+
+        .borrar {
+            background-color: red;
+            color: white;
+            border:0cq;
+            border-radius: 5px;
+            padding: 10px 20px;
+            cursor: pointer;
+            animation: transform 0.5s ease;
+            transform: scale(1);
+            margin: 20px;
+        }
+            .borrar:hover {
+                transform: scale(1.05);
+                background-color:  rgba(117, 117, 117, 0.432);
+                animation: transform 0.5s ease
+            }
+
+        .barra {
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            width: 200px;
+            animation:cubic-bezier(0.6, 0.04, 0.98, 0.335)
+        }
+
+        .barra:focus {
+            outline: none;
+            border-color: #000000;
+            box-shadow: 0 0 5px rgba(0, 0, 0, 0.5);
+        }
+
+
+        
+    </style>
+</body>
+<body>
+   
+</body>
+</html>
