@@ -1,130 +1,127 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Barra de búsqueda</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pregunta importante</title>
+<style>
+:root{
+  --bg1:#ffccd5; --bg2:#ffe5d9; --card:#fff8f6; --ink:#590d22; --accent:#d90429; --ok:#2f9e00;
+  box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){--bg1:#3a0f1c; --bg2:#1f0a12; --card:#2b1119; --ink:#ffd6de; --accent:#ff4d6d; --ok:#5bd13a;}
+}
+:root[data-theme="dark"]{--bg1:#3a0f1c; --bg2:#1f0a12; --card:#2b1119; --ink:#ffd6de; --accent:#ff4d6d; --ok:#5bd13a;}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{
+  background:linear-gradient(160deg,var(--bg1),var(--bg2)); color:var(--ink);
+  font-family:"Baloo 2","Trebuchet MS","Segoe UI",system-ui,sans-serif;
+  display:flex;align-items:center;justify-content:center;overflow:hidden;
+}
+.heart{position:fixed;bottom:-40px;user-select:none;pointer-events:none;animation:up linear forwards;opacity:.7}
+@keyframes up{to{transform:translateY(-115vh) rotate(25deg);opacity:0}}
+.card{
+  position:relative;width:min(92vw,460px);height:min(78vh,420px);background:var(--card);
+  border-radius:28px;box-shadow:0 20px 60px rgba(217,4,41,.25);padding:28px;text-align:center;
+}
+.emoji{font-size:64px;display:inline-block;transition:transform .3s}
+h1{font-size:clamp(24px,6vw,32px);margin:8px 0 4px;line-height:1.15}
+.sub{margin:0;min-height:1.4em;opacity:.8;font-size:15px}
+.zone{position:absolute;left:0;right:0;bottom:0;height:46%}
+button{
+  font:inherit;font-weight:700;border:0;border-radius:999px;color:#fff;cursor:pointer;
+  padding:12px 26px;font-size:18px;transition:transform .15s,font-size .15s;
+}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+#si{background:var(--ok);position:absolute;left:18%;top:30%;transform-origin:center}
+#si:hover{transform:scale(1.08)}
+#no{background:var(--accent);position:absolute;left:58%;top:30%;transition:left .25s cubic-bezier(.3,1.6,.5,1),top .25s cubic-bezier(.3,1.6,.5,1),transform .2s}
+#fin{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.35);z-index:10}
+#fin.on{display:flex}
+.modal{background:var(--card);border-radius:28px;padding:32px 28px;text-align:center;width:min(88vw,360px);animation:pop .4s cubic-bezier(.3,1.6,.5,1)}
+.modal .emoji{font-size:72px}
+.modal button{background:var(--accent);margin-top:12px}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+.conf{position:fixed;top:-20px;width:10px;height:14px;z-index:11;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+@media (prefers-reduced-motion:reduce){.heart,.conf{display:none}.emoji{transition:none}}
+</style>
 </head>
 <body>
-    <h1>Lista de la compra</h1>
-    
-    <input class="barra" type="text" id="palabra">
-    <button onclick="agregarPalabra()">Añadir</button>
+<div class="card" id="card">
+  <div class="emoji" id="emoji">😏</div>
+  <h1>¿Me quieres?</h1>
+  <p class="sub" id="sub">Piénsalo bien…</p>
+  <div class="zone" id="zone">
+    <button id="si">Sí</button>
+    <button id="no">No</button>
+  </div>
+</div>
 
-    <button class="borrar" onclick="borrarLista()">Borrar todo</button>
+<div id="fin" role="dialog" aria-modal="true">
+  <div class="modal">
+    <div class="emoji">🎉</div>
+    <h1>¡Bamoo tekiero bolua!</h1>
+    <p class="sub">Ya se que tengo que buscar trabajo</p>
+    <button id="cerrar">Aceptar</button>
+  </div>
+</div>
 
-    <ul id="lista"></ul>
+<script>
+(function(){
+  var si=document.getElementById('si'), no=document.getElementById('no'), zone=document.getElementById('zone');
+  var sub=document.getElementById('sub'), emoji=document.getElementById('emoji'), fin=document.getElementById('fin');
+  var intentos=0, escala=1;
+  var frases=["Piénsalo bien…","¿Seguro que es un no?","El botón No está tímido 🙈","Ese no se te escapa…","Anda, no seas así 🥺","Casi lo pillas, casi","Mejor pulsa Sí 😌","Cada vez es más difícil…","Ya solo queda una opción 😈"];
+  var caras=["😏","🥺","😳","🙈","😈","🤭"];
 
-    <script>
-        function buscar() {
-            let texto = document.getElementById("busqueda").value;
-        }
+  function mover(){
+    intentos++;
+    var zw=zone.clientWidth, zh=zone.clientHeight;
+    var x=Math.random()*(zw-no.offsetWidth-10)+5;
+    var y=Math.random()*(zh-no.offsetHeight-10)+5;
+    no.style.left=x+'px'; no.style.top=y+'px';
+    escala=Math.min(escala+0.12,2.2);
+    si.style.transform='scale('+escala+')';
+    sub.textContent=frases[Math.min(intentos,frases.length-1)];
+    emoji.textContent=caras[intentos%caras.length];
+    if(intentos>=9){ no.style.transform='scale(.55)'; }
+    if(intentos>=14){ no.style.display='none'; sub.textContent='El No ha desaparecido. Solo queda Sí 😇'; }
+  }
+  no.addEventListener('pointerenter',mover);
+  no.addEventListener('touchstart',function(e){e.preventDefault();mover();},{passive:false});
+  no.addEventListener('click',mover);
 
-        function agregarPalabra() {
-            let input = document.getElementById("palabra");
-            let texto = input.value;
+  function corazones(){
+    var h=document.createElement('div');
+    h.className='heart';
+    h.textContent=['💖','💗','💘','❤️','💕'][Math.floor(Math.random()*5)];
+    h.style.left=Math.random()*100+'vw';
+    h.style.fontSize=(16+Math.random()*26)+'px';
+    h.style.animationDuration=(6+Math.random()*6)+'s';
+    document.body.appendChild(h);
+    setTimeout(function(){h.remove();},13000);
+  }
+  setInterval(corazones,700);
 
-            if (texto.trim() !=="") {
-                let li = document.createElement("li");
-                li.textContent=texto;
-                document.getElementById("lista").appendChild(li);
-                input.value = "";
-            }
-        }
-
-    function buscarPalabra() {
-        let filtro = document.getElementById("buscar").value.toLowerCase();
-        let items = document.querySelectorAll("#lista li");
-
-        items.forEach(function(item) {
-            let texto = item.textContent.toLowerCase();
-
-            if (texto.includes(filtro)) {
-                item.style.display = "";
-            } else {
-                item.style.display = "none";
-            }
-        });
+  function confeti(){
+    var cols=['#ff4d6d','#ffd166','#06d6a0','#4cc9f0','#f72585','#ffffff'];
+    for(var i=0;i<90;i++){
+      var c=document.createElement('div');
+      c.className='conf';
+      c.style.left=Math.random()*100+'vw';
+      c.style.background=cols[i%cols.length];
+      c.style.animationDuration=(2+Math.random()*2.5)+'s';
+      c.style.animationDelay=(Math.random()*.6)+'s';
+      document.body.appendChild(c);
+      setTimeout(function(el){el.remove();}.bind(null,c),5500);
     }
-
-    function borrarLista() {
-        document.getElementById("lista").innerHTML = "";
-    }
-
-    </script>
-    <style>
-        body {
-            background-color: rgba(155, 147, 147, 0.445);
-            font-family: Arial, sans-serif;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-        }
-
-        h1 {
-            color: #1f1f1f;
-            align-items: center;
-            justify-content: center;
-            font-family: Georgia, 'Times New Roman', Times, serif;
-
-
-        }
-        
-        button {
-            background-color: #4CAF50;
-            color: white;
-            padding: 10px 20px;
-            border: none;
-            border-radius: 5px;
-            cursor: pointer;
-            animation: transform 0.5s ease;
-            transform: scale(1);
-            margin: 15px;
-        }
-
-        button:hover {
-            background-color: rgba(117, 117, 117, 0.432);
-            transform: scale(1.05);
-
-        }
-
-        .borrar {
-            background-color: red;
-            color: white;
-            border:0cq;
-            border-radius: 5px;
-            padding: 10px 20px;
-            cursor: pointer;
-            animation: transform 0.5s ease;
-            transform: scale(1);
-            margin: 20px;
-        }
-            .borrar:hover {
-                transform: scale(1.05);
-                background-color:  rgba(117, 117, 117, 0.432);
-                animation: transform 0.5s ease
-            }
-
-        .barra {
-            padding: 10px;
-            border: 1px solid #ccc;
-            border-radius: 5px;
-            width: 200px;
-            animation:cubic-bezier(0.6, 0.04, 0.98, 0.335)
-        }
-
-        .barra:focus {
-            outline: none;
-            border-color: #000000;
-            box-shadow: 0 0 5px rgba(0, 0, 0, 0.5);
-        }
-
-
-        
-    </style>
-</body>
-<body>
-   
+  }
+  si.addEventListener('click',function(){ fin.classList.add('on'); confeti(); });
+  document.getElementById('cerrar').addEventListener('click',function(){ fin.classList.remove('on'); });
+})();
+</script>
 </body>
 </html>
